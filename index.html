@@ -982,16 +982,14 @@
     }
 
     .poster-meta {
-      font-size: 0.8rem;
+      font-size: 0.82rem;
       font-weight: 600;
       color: var(--text-muted);
-      margin-bottom: 4px;
+      margin-bottom: 14px;
     }
 
     .poster-folder-hint {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      margin-bottom: 14px;
+      display: none !important;
     }
 
     .poster-actions-grid {
@@ -1425,18 +1423,18 @@
       <!-- Opciones reveladas al hacer clic en ¡SÍ, ACEPTO! -->
       <div class="yes-options-panel" id="yes-options-panel">
         <h3 class="yes-options-title">¡Qué alegría infinita, Mishell! Elige tu sorpresa:</h3>
-        <p class="yes-options-sub">Abre su ventanita cartel desde enviar/ o entra a las vistas animadas en Live</p>
+        <p class="yes-options-sub">Abre su ventanita cartel o entra a las vistas animadas en Live</p>
         <div class="yes-options-grid">
           <button class="option-choice-card" onclick="openMemoryCardModal('cosmicas')">
             <span class="option-choice-icon">🌌🌸</span>
             <span class="option-choice-name">Bugambilias Cósmicas</span>
-            <span class="option-choice-desc">Cartel desde enviar/bugambilia cosmica.png</span>
+            <span class="option-choice-desc">Cartel de bugambilias cósmicas</span>
           </button>
 
           <button class="option-choice-card" onclick="openMemoryCardModal('naturales')">
             <span class="option-choice-icon">🌺🌿</span>
             <span class="option-choice-name">Ramo de Bugambilias</span>
-            <span class="option-choice-desc">Cartel desde enviar/bugambilia natural.png</span>
+            <span class="option-choice-desc">Cartel de ramo natural de bugambilias</span>
           </button>
 
           <button class="option-choice-card" onclick="openLiveBouquetModal('cosmicas')">
@@ -1497,9 +1495,7 @@
         Alianza Oficial • Hoy comienza nuestra gran aventura
       </p>
 
-      <p class="poster-folder-hint" id="poster-folder-status">
-        Carpeta: enviar/
-      </p>
+      <p class="poster-folder-hint" id="poster-folder-status" aria-hidden="true"></p>
 
       <div class="poster-actions-grid">
         <button class="btn-prev-card" id="poster-prev-btn" onclick="openPreviousCardModal()">⏮️ Anterior</button>
@@ -1559,14 +1555,13 @@
         sub: '★ CORAZÓN CÓSMICO • ALIANZA DE ESTRELLAS ★',
         folderCandidates: [
           'enviar/bugambilia%20cosmica.png',
-          'enviar/bugambilia cosmica.png',
           'recuerdos_whatsapp/bugambilias-cosmicas.png',
           'recuerdos_whatsapp/bugambilias-cosmicas.jpg'
         ],
         fallbackImg: 'mishell/16.jpeg',
         quote: '“Cada universo de bugambilias brilla y gira alrededor de ti, mi Monita de Bolsillo”',
         bounty: 'DESTINO: MI GALAXIA ENTERA CONTIGO',
-        metaPrefix: 'De Alex para Mishell • 980246587',
+        metaPrefix: 'De Alex para Mishell',
         waMessage:
           'Hola, precioso. Me gusto el detalle de las bugambilias cosmicas y el corazon de pequenos universos, esta hermoso.'
       },
@@ -1575,14 +1570,13 @@
         sub: '★ FLORES NATURALES • DULZURA Y VIDA ★',
         folderCandidates: [
           'enviar/bugambilia%20natural.png',
-          'enviar/bugambilia natural.png',
           'recuerdos_whatsapp/bugambilias-naturales.png',
           'recuerdos_whatsapp/bugambilias-naturales.jpg'
         ],
         fallbackImg: 'mishell/4.jpeg',
         quote: '“Un ramo de flores bugambilias tan vivo y dulce como tu sonrisa, mi pastelito favorito”',
         bounty: 'RECOMPENSA: CADA DÍA A TU LADO, CARIÑO',
-        metaPrefix: 'De Alex para Mishell • 980246587',
+        metaPrefix: 'De Alex para Mishell',
         waMessage:
           'Hola, precioso. Me gusto el detalle del ramo natural de bugambilias, que bonito gesto.'
       },
@@ -1610,6 +1604,7 @@
         titleHtml: 'Un Corazón de Pequeños Universos <span>para Ti</span>',
         sub: 'Cada puntito es un universo de bugambilias girando alrededor de nuestro centro',
         videoSrc: 'mishell/27.mp4',
+        videoFallbackImg: 'mishell/16.jpeg',
         videoCaption: 'Nuestro propio capítulo de felicidad, Mishell',
         desc: 'Como un ramo de bugambilias hecho de constelaciones y pequeños universos en forma de corazón, todo en mi galaxia converge en ti, <strong>Mishell</strong>.'
       },
@@ -1619,6 +1614,7 @@
         titleHtml: 'Un Corazón de Flores Bugambilias <span>para Mi Preciosa</span>',
         sub: 'Brácteas fucsias, hojitas verdes y pétalos flotando alrededor de tu sonrisa',
         videoSrc: 'mishell/26.mp4',
+        videoFallbackImg: 'mishell/4.jpeg',
         videoCaption: 'Mi sonrisa favorita en todo el universo, Preciosa',
         desc: 'Un ramo fresco de flores bugambilias en forma de corazón floreciendo alrededor de este video favorito, <strong>Monita de Bolsillo</strong>, tan vibrante y lleno de vida como tú.'
       }
@@ -1626,16 +1622,23 @@
 
     const cardSequenceOrder = ['cartel', 'cosmicas', 'naturales'];
 
+    function stopLiveAnimation() {
+      if (liveAnimId) {
+        cancelAnimationFrame(liveAnimId);
+        liveAnimId = null;
+      }
+    }
+
     function resolveFolderImage(candidates, fallbackSrc, onFound, onFallback) {
       let idx = 0;
       function tryNext() {
-        if (idx >= candidates.length) {
+        if (!Array.isArray(candidates) || idx >= candidates.length) {
           onFallback(fallbackSrc);
           return;
         }
         const testImg = new Image();
         const candidatePath = candidates[idx];
-        testImg.onload = () => onFound(decodeURIComponent(candidatePath));
+        testImg.onload = () => onFound(candidatePath);
         testImg.onerror = () => {
           idx++;
           tryNext();
@@ -1663,6 +1666,7 @@
       const preset = cardPresets[currentCardKey];
       playChime(783.99, 0.45);
 
+      stopLiveAnimation();
       const liveModal = document.getElementById('live-bouquet-modal');
       if (liveModal) liveModal.classList.remove('active');
 
@@ -1680,20 +1684,16 @@
       document.getElementById('poster-date-text').textContent = `${preset.metaPrefix} • ${formattedDate}`;
 
       const imgEl = document.getElementById('poster-card-img');
-      const statusEl = document.getElementById('poster-folder-status');
-      const displayTarget = decodeURIComponent(preset.folderCandidates[0]);
-      statusEl.textContent = `Buscando en ${displayTarget}...`;
+      imgEl.src = preset.fallbackImg;
 
       resolveFolderImage(
         preset.folderCandidates,
         preset.fallbackImg,
         (foundPath) => {
-          imgEl.src = encodeURI(foundPath);
-          statusEl.textContent = `Imagen desde: ${foundPath} • WhatsApp 980246587`;
+          imgEl.src = foundPath;
         },
         (fallbackPath) => {
           imgEl.src = fallbackPath;
-          statusEl.textContent = `Ruta esperada: ${displayTarget} • WhatsApp 980246587`;
         }
       );
 
@@ -1745,7 +1745,12 @@
       document.getElementById('live-desc').innerHTML = preset.desc;
 
       const vid = document.getElementById('live-center-video');
+      vid.onerror = function () {
+        vid.onerror = null;
+        vid.poster = preset.videoFallbackImg;
+      };
       vid.src = preset.videoSrc;
+      vid.load();
       vid.play().catch(() => {});
 
       const centerMedia = document.getElementById('live-center-media');
@@ -1768,10 +1773,7 @@
     function closeLiveBouquetModal(event) {
       if (event && event.target !== document.getElementById('live-bouquet-modal')) return;
       document.getElementById('live-bouquet-modal').classList.remove('active');
-      if (liveAnimId) {
-        cancelAnimationFrame(liveAnimId);
-        liveAnimId = null;
-      }
+      stopLiveAnimation();
     }
 
     function runLiveCosmicHeart(canvasId) {
@@ -1821,7 +1823,7 @@
         });
       }
 
-      if (liveAnimId) cancelAnimationFrame(liveAnimId);
+      stopLiveAnimation();
       function tick() {
         ctx.clearRect(0, 0, cssWidth, cssHeight);
         universes.forEach((u) => {
@@ -1911,7 +1913,7 @@
         });
       }
 
-      if (liveAnimId) cancelAnimationFrame(liveAnimId);
+      stopLiveAnimation();
       function tick() {
         ctx.clearRect(0, 0, cssWidth, cssHeight);
         leaves.forEach((leaf) => {
